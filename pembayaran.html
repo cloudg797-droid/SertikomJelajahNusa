@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ringkasan Pesanan | JelajahNusa</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b2f3a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    #mainNav { background: var(--ink); padding-block: .6rem; box-shadow: 0 4px 18px rgba(0, 0, 0, .2); }
+    #mainNav .navbar-brand { color: #fff; font-size: 1.5rem; }
+    .order-page { padding: 6.5rem 0 4rem; background: var(--mist); min-height: 100vh; }
+    .order-wrap { max-width: 820px; margin: 0 auto; padding: 0 1rem; }
+
+    .order-steps {
+      display: flex; flex-wrap: wrap; gap: .5rem 1.5rem;
+      list-style: none; padding: 0; margin: 0 0 1.5rem; font-size: .92rem;
+    }
+    .order-steps li { color: #5b7077; display: flex; align-items: center; gap: .5rem; }
+    .order-steps li span {
+      display: inline-grid; place-items: center; width: 26px; height: 26px;
+      border-radius: 50%; background: #cfe0e1; font-weight: 600; font-size: .8rem;
+    }
+    .order-steps li.done span, .order-steps li.current span { background: var(--lagoon); color: #fff; }
+    .order-steps li.current { color: var(--ink); font-weight: 600; }
+
+    .order-hero {
+      background: var(--ink); color: #fff; border-radius: var(--radius);
+      padding: 1.75rem 2rem; margin-bottom: 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between;
+    }
+    .order-hero h1 { color: #fff; font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 .25rem; }
+    .order-hero p { margin: 0; color: rgba(255, 255, 255, .85); }
+    .order-code { text-align: right; }
+    .order-code small { display: block; color: rgba(255, 255, 255, .7); }
+    .order-code strong { font-family: var(--font-head); font-size: 1.6rem; letter-spacing: .06em; color: var(--sun); }
+
+    .order-card {
+      background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+      overflow: hidden; margin-bottom: 1.5rem;
+    }
+    .order-card h2 { font-size: 1.25rem; margin: 0 0 1rem; color: var(--ink); }
+    .order-card .pad { padding: 1.5rem; }
+    .order-card img.cover { width: 100%; height: 240px; object-fit: cover; display: block; background: var(--mist); }
+
+    .order-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem 1.5rem; margin: 0; }
+    .order-meta dt { font-size: .8rem; font-weight: 500; color: #5b7077; }
+    .order-meta dd { margin: 0; font-weight: 600; color: var(--ink); word-break: break-word; }
+
+    .price-table { width: 100%; border-collapse: collapse; }
+    .price-table td { padding: .6rem 0; border-bottom: 1px dashed #cfe0e1; color: var(--ink); }
+    .price-table td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+    .price-table tr.total td {
+      border-bottom: 0; padding-top: 1rem;
+      font-family: var(--font-head); font-size: 1.5rem; font-weight: 700;
+    }
+    .price-table .free { color: var(--lagoon-dark); }
+
+    .payment-note { background: var(--mist); border-radius: 10px; padding: 1rem 1.15rem; font-size: .92rem; margin-top: 1rem; }
+    .payment-note div { display: flex; justify-content: space-between; gap: 1rem; padding: .15rem 0; }
+    .payment-note strong { text-align: right; }
+
+    .order-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .order-empty { text-align: center; padding: 4rem 1rem; }
+
+    @media (max-width: 575.98px) {
+      .order-hero { padding: 1.25rem; }
+      .order-code { text-align: left; }
+      .order-meta { grid-template-columns: 1fr; }
+      .order-actions .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav id="mainNav" class="navbar fixed-top" aria-label="Navigasi pesanan">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">JelajahNusa</a>
+      <a class="btn btn-outline-light btn-sm" href="index.html#packages">&larr; Kembali ke paket</a>
+    </div>
+  </nav>
+</header>
+
+<main class="order-page">
+  <div class="order-wrap">
+
+    <section id="emptyState" class="order-card order-empty" hidden>
+      <h1 class="h3" id="emptyTitle">Belum ada pesanan</h1>
+      <p class="mx-auto" id="emptyText">Kamu belum memilih paket. Pilih paket dulu, isi form booking, lalu ringkasan pesanan akan muncul di sini.</p>
+      <a href="index.html#packages" class="btn btn-accent btn-lg">Lihat Paket Wisata</a>
+    </section>
+
+    <div id="orderView" hidden>
+      <ol class="order-steps" aria-label="Tahapan pemesanan">
+        <li class="done"><span>&#10003;</span> Pilih paket</li>
+        <li class="done"><span>&#10003;</span> Isi data</li>
+        <li class="current" aria-current="step"><span>3</span> Ringkasan pesanan</li>
+      </ol>
+
+      <section class="order-hero" aria-labelledby="orderTitle">
+        <div>
+          <h1 id="orderTitle">Pesanan diterima, <span id="heroName"></span>!</h1>
+          <p>Tim reservasi kami akan menghubungi kamu lewat email <strong id="heroEmail"></strong>.</p>
+        </div>
+        <div class="order-code">
+          <small>Kode booking</small>
+          <strong id="orderCode"></strong>
+        </div>
+      </section>
+
+      <article class="order-card">
+        <img id="pkgImg" class="cover" src="" alt="">
+        <div class="pad">
+          <h2 id="pkgName"></h2>
+          <dl class="order-meta">
+            <div><dt>Destinasi</dt><dd id="pkgDest"></dd></div>
+            <div><dt>Durasi</dt><dd id="pkgDuration"></dd></div>
+            <div><dt>Berangkat</dt><dd id="dateGo"></dd></div>
+            <div><dt>Perkiraan kembali</dt><dd id="dateBack"></dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="order-card">
+        <div class="pad">
+          <h2>Data pemesan</h2>
+          <dl class="order-meta">
+            <div><dt>Nama lengkap</dt><dd id="custName"></dd></div>
+            <div><dt>Email</dt><dd id="custEmail"></dd></div>
+            <div><dt>Jumlah peserta</dt><dd id="custQty"></dd></div>
+            <div><dt>Status</dt><dd id="orderStatus"></dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="order-card">
+        <div class="pad">
+          <h2>Rincian harga</h2>
+          <table class="price-table">
+            <tbody>
+              <tr><td>Harga per orang</td><td id="rowUnit"></td></tr>
+              <tr><td>Jumlah peserta</td><td id="rowQty"></td></tr>
+              <tr><td>Subtotal</td><td id="rowSubtotal"></td></tr>
+              <tr><td>Biaya layanan</td><td class="free">Gratis</td></tr>
+              <tr class="total"><td>Total bayar</td><td id="rowTotal"></td></tr>
+            </tbody>
+          </table>
+
+          <div class="payment-note">
+            <div><span>Uang muka (<span id="dpPercent"></span>%)</span><strong id="rowDp"></strong></div>
+            <div><span>Sisa pelunasan</span><strong id="rowRest"></strong></div>
+            <div><span>Batas pelunasan</span><strong id="rowDue"></strong></div>
+          </div>
+          <p class="small text-secondary mt-3 mb-0">Ini simulasi pemesanan. Belum ada pembayaran yang diproses.</p>
+        </div>
+      </article>
+
+      <div class="order-actions">
+        <a href="index.html" class="btn btn-accent btn-lg">Kembali ke Beranda</a>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container text-center">&copy; <span id="year">2026</span> JelajahNusa. Temukan Cerita, Jelajahi Indonesia.</div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var DP_PERSEN = 30;
+  var HARI_LUNAS = 7;
+
+  var PAKET = {
+    bali: {
+      name: "Bali Escape", dest: "Bali", duration: "3 Hari 2 Malam", days: 3, price: 2450000,
+      img: "assets/images/bali.jpg", local: "assets/images/bali.svg"
+    },
+    bromo: {
+      name: "Bromo Sunrise Trip", dest: "Bromo, Jawa Timur", duration: "2 Hari 1 Malam", days: 2, price: 1350000,
+      img: "https://images.unsplash.com/photo-1689249550071-a7921fbb69e3?auto=format&fit=crop&w=900&q=70", local: "assets/images/bromo.svg"
+    },
+    raja: {
+      name: "Raja Ampat Discovery", dest: "Raja Ampat, Papua Barat Daya", duration: "4 Hari 3 Malam", days: 4, price: 5750000,
+      img: "https://images.unsplash.com/photo-1650509009946-32b00cb21a0a?auto=format&fit=crop&w=900&q=70", local: "assets/images/raja-ampat.svg"
+    },
+    labuan: {
+      name: "Labuan Bajo Explorer", dest: "Labuan Bajo, NTT", duration: "3 Hari 2 Malam", days: 3, price: 3950000,
+      img: "https://images.unsplash.com/photo-1687445010044-772ddd2ad7e0?auto=format&fit=crop&w=900&q=70", local: "assets/images/labuan-bajo.svg"
+    }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var set = function (id, text) { $(id).textContent = text; };
+  var rupiah = function (n) { return "Rp" + n.toLocaleString("id-ID"); };
+  var fmtDate = function (d) {
+    return d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  };
+  var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  $("year").textContent = new Date().getFullYear();
+
+  var q = new URLSearchParams(window.location.search);
+  var hasParams = q.has("paket") || q.has("qty") || q.has("nama") || q.has("email") || q.has("tgl");
+
+  var key = q.get("paket");
+  var p = key && Object.prototype.hasOwnProperty.call(PAKET, key) ? PAKET[key] : null;
+  var qty = parseInt(q.get("qty"), 10);
+  var nama = (q.get("nama") || "").trim().slice(0, 80);
+  var email = (q.get("email") || "").trim().slice(0, 120);
+  var tgl = q.get("tgl") || "";
+
+  var go = null;
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(tgl);
+  if (m) {
+    go = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (go.getFullYear() !== +m[1] || go.getMonth() !== +m[2] - 1 || go.getDate() !== +m[3]) go = null;
+  }
+
+  var valid = p && qty >= 1 && qty <= 20 && nama.length >= 3 && emailPattern.test(email) && go;
+  if (!valid) {
+    if (hasParams) {
+      set("emptyTitle", "Data pesanan tidak lengkap");
+      set("emptyText", "Link pesanan ini tidak valid atau datanya kurang. Silakan ulangi pemesanan dari halaman paket.");
+    }
+    $("emptyState").hidden = false;
+    return;
+  }
+  $("orderView").hidden = false;
+
+  var seed = [key, nama, email, qty, tgl].join("|");
+  var hash = 5381;
+  for (var i = 0; i < seed.length; i++) hash = ((hash << 5) + hash + seed.charCodeAt(i)) >>> 0;
+  var code = "JN-" + tgl.replace(/-/g, "").slice(2) + "-" + hash.toString(36).toUpperCase().padStart(6, "0").slice(-6);
+
+  var total = p.price * qty;
+  var dp = Math.round(total * DP_PERSEN / 100);
+  var back = new Date(go);
+  back.setDate(back.getDate() + p.days - 1);
+  var due = new Date(go);
+  due.setDate(due.getDate() - HARI_LUNAS);
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+  var dueText = due < today ? "Segera (berangkat kurang dari " + HARI_LUNAS + " hari lagi)" : fmtDate(due);
+
+  set("heroName", nama);
+  set("heroEmail", email);
+  set("orderCode", code);
+
+  set("pkgName", p.name);
+  set("pkgDest", p.dest);
+  set("pkgDuration", p.duration);
+  set("dateGo", fmtDate(go));
+  set("dateBack", fmtDate(back));
+
+  set("custName", nama);
+  set("custEmail", email);
+  set("custQty", qty + " orang");
+  set("orderStatus", "Menunggu konfirmasi");
+
+  set("rowUnit", rupiah(p.price));
+  set("rowQty", qty + " orang");
+  set("rowSubtotal", rupiah(total));
+  set("rowTotal", rupiah(total));
+  set("dpPercent", DP_PERSEN);
+  set("rowDp", rupiah(dp));
+  set("rowRest", rupiah(total - dp));
+  set("rowDue", dueText);
+
+  var img = $("pkgImg");
+  img.alt = "Foto " + p.name;
+  img.addEventListener("error", function () {
+    if (img.getAttribute("src") !== p.local) img.src = p.local;
+    else img.style.visibility = "hidden";
+  });
+  img.src = p.img;
+
+  document.title = "Pesanan " + code + " | JelajahNusa";
+})();
+</script>
+</body>
+</html>
